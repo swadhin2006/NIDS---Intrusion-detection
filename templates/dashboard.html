@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NIDS Live Demo | Intrusion Guard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='reference-theme.css') }}">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">N</span><div><p class="eyebrow">CICIDS2017 / HYBRID ENGINE</p><h1>NIDS Live Demo</h1></div></div>
+      <nav class="site-nav"><a class="active" href="/">Home</a><a href="#controls">Features</a><a href="#why">Why it matters</a><a href="#controls">Tools</a><a href="/analysis">Analysis</a><a href="{{ url_for('logout') }}">Logout</a></nav>
+      <div class="connection"><span class="pulse" id="connection-dot"></span><span id="connection-label">Connecting</span><span class="divider"></span><span id="dataset-label">Loading dataset</span></div>
+    </header>
+
+    <main>
+      <section class="hero-row">
+        <div><p class="eyebrow orange">LIVE TRAFFIC ANALYSIS</p><h2>See the network change<br><em>as it happens.</em></h2><p class="intro">A supervised Random Forest and unsupervised Isolation Forest work together to score each network flow.</p></div>
+        <div class="run-panel"><div class="run-status"><span class="status-dot" id="stream-dot"></span><span id="stream-label">Ready for playback</span></div><div class="progress"><span id="progress-fill"></span></div><div class="run-meta"><span id="flow-count">0 flows observed</span><span id="stream-range">Dataset ready</span></div></div>
+      </section>
+
+      <section class="controls panel" id="controls">
+        <div class="control-heading"><div><p class="eyebrow">CONTROL ROOM</p><h3>Playback controls</h3></div><button class="ghost" id="reset-btn">Reset view</button></div>
+        <div class="control-grid">
+          <label>Replay speed <output id="speed-value">8 flows/s</output><input id="speed" type="range" min="1" max="30" step="1" value="8"></label>
+          <label>Alpha (supervised) <output id="alpha-value">0.60</output><input id="alpha" type="range" min="0" max="1" step="0.05" value="0.60"></label>
+          <label>Beta (unsupervised) <output id="beta-value">0.40</output><input id="beta" type="range" min="0" max="1" step="0.05" value="0.40"></label>
+          <label>Attack threshold <output id="threshold-value">0.38</output><input id="threshold" type="range" min="0.05" max="0.95" step="0.01" value="0.38"></label>
+          <label>Flow window <output id="limit-value">300 flows</output><input id="limit" type="range" min="50" max="1000" step="50" value="300"></label>
+          <div class="button-row"><button class="primary" id="start-btn"><span>▶</span> Start detection</button><button class="stop" id="stop-btn">Stop</button></div>
+        </div>
+      </section>
+
+      <section class="stat-grid">
+        <article class="stat-card"><span class="stat-label">Flows observed</span><strong id="observed">0</strong><small id="total-rows">of dataset</small></article>
+        <article class="stat-card attack-card"><span class="stat-label">Attacks detected</span><strong id="attacks">0</strong><small id="attack-rate">0% of observed</small></article>
+        <article class="stat-card"><span class="stat-label">Latest RF score</span><strong id="rf-score">--</strong><small>supervised confidence</small></article>
+        <article class="stat-card"><span class="stat-label">Hybrid status</span><strong id="latest-status">IDLE</strong><small id="latest-reason">Waiting for flow data</small></article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel chart-panel"><div class="panel-head"><div><p class="eyebrow">TELEMETRY</p><h3>Detection stream</h3></div><div class="legend"><span><i class="legend-normal"></i>Normal</span><span><i class="legend-attack"></i>Attack</span></div></div><canvas id="stream-chart" height="230"></canvas></article>
+        <article class="panel score-panel"><div class="panel-head"><div><p class="eyebrow">LATEST FLOW</p><h3 id="flow-title">Awaiting signal</h3></div><span class="badge neutral" id="decision-badge">IDLE</span></div><div class="score-ring" id="score-ring"><div><strong id="score-value">--</strong><span>RF score</span></div></div><div class="signal-list"><div><span class="signal-key">Random Forest</span><b id="rf-signal">Waiting</b></div><div><span class="signal-key">Isolation Forest</span><b id="if-signal">Waiting</b></div></div></article>
+      </section>
+
+      <section class="panel map-panel"><div class="panel-head"><div><p class="eyebrow">ORIGIN MONITOR</p><h3>IP Geolocation Map</h3><p class="map-note" id="geo-note">Preparing flow origin visualization</p></div><div class="legend"><span><i class="legend-normal"></i>Normal flow</span><span><i class="legend-attack"></i>Attack flow</span></div></div><div id="leaflet-map"></div><canvas id="geo-map" height="280"></canvas></section>
+
+      <section class="dashboard-grid live-panels"><article class="panel"><div class="panel-head"><div><p class="eyebrow">STREAM LOG</p><h3>Live alert feed</h3></div></div><div class="alert-feed" id="alert-feed"><p class="empty">No live alerts yet.</p></div></article><article class="panel"><div class="panel-head"><div><p class="eyebrow">RATE MONITOR</p><h3>Attacks per second</h3></div></div><canvas id="attack-chart" height="220"></canvas></article></section>
+
+      <section class="panel quick-stats"><div class="panel-head"><div><p class="eyebrow">AT A GLANCE</p><h3>Quick stats</h3></div></div><div class="quick-grid"><div><b id="quick-normal">0</b><span>Normal flows</span></div><div><b id="quick-attacks">0</b><span>Attack flows</span></div><div><b id="quick-rate">0.0</b><span>Attacks / sec</span></div><div><b id="quick-accuracy">--</b><span>Model accuracy</span></div></div></section>
+
+      <section class="dashboard-grid lower-grid" id="why">
+        <article class="panel"><div class="panel-head"><div><p class="eyebrow">EXPLAINABILITY</p><h3>Why it was flagged</h3></div></div><div id="reason-list" class="reason-list"><p class="empty">Start playback to inspect model signals.</p></div><div class="feature-bars" id="feature-bars"></div></article>
+        <article class="panel" id="report"><div class="panel-head"><div><p class="eyebrow">MODEL REPORT</p><h3>Evaluation snapshot</h3></div><a href="/health" class="text-link">Model schema ↗</a></div><div class="metric-list" id="metric-list"></div><div class="matrix" id="matrix"></div></article>
+      </section>
+    </main>
+    <footer><span>INTRUSION GUARD / LOCAL RESEARCH BUILD</span><span>Random Forest × Isolation Forest</span></footer>
+  </div>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>

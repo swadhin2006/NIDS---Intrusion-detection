@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIDS-ML · Network Intrusion Detection</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="shield">🛡️</span>
+    <span class="brand-text">NIDS<span class="accent">-ML</span></span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#metrics">Metrics</a></li>
+    <li><a href="#charts">Charts</a></li>
+    <li><a href="#confusion">Confusion</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <div class="nav-badge">Live Results</div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">CICIDS 2017 · Binary Classification</div>
+    <h1 class="hero-title">
+      Network Intrusion<br>
+      <span class="gradient-text">Detection System</span>
+    </h1>
+    <p class="hero-sub">
+      Comparing 7 machine learning algorithms on 851,388 network flow samples
+      to detect cyber attacks with up to <strong>99.97% ROC-AUC</strong>.
+    </p>
+    <div class="hero-cta">
+      <a href="#metrics" class="btn-primary">View Results</a>
+      <a href="#charts" class="btn-secondary">See Charts</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hstat"><div class="hstat-val">851K</div><div class="hstat-lbl">Samples</div></div>
+    <div class="hstat-divider"></div>
+    <div class="hstat"><div class="hstat-val">7</div><div class="hstat-lbl">Algorithms</div></div>
+    <div class="hstat-divider"></div>
+    <div class="hstat"><div class="hstat-val">20</div><div class="hstat-lbl">Features</div></div>
+    <div class="hstat-divider"></div>
+    <div class="hstat"><div class="hstat-val">99.97%</div><div class="hstat-lbl">Best AUC</div></div>
+  </div>
+</section>
+
+<!-- ═══ OVERVIEW CARDS ═══ -->
+<section class="section" id="overview">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2>Overview</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-val" data-target="851388" data-suffix="">0</div>
+      <div class="kpi-lbl">Total Samples</div>
+      <div class="kpi-sub">Balanced 50% / 50%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🤖</div>
+      <div class="kpi-val">7</div>
+      <div class="kpi-lbl">ML Models</div>
+      <div class="kpi-sub">Fully trained & evaluated</div>
+    </div>
+    <div class="kpi-card highlight">
+      <div class="kpi-icon">🏆</div>
+      <div class="kpi-val">99.51%</div>
+      <div class="kpi-lbl">Best F1-Score</div>
+      <div class="kpi-sub">Random Forest</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📡</div>
+      <div class="kpi-val">99.97%</div>
+      <div class="kpi-lbl">Best ROC-AUC</div>
+      <div class="kpi-sub">XGBoost</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">⚡</div>
+      <div class="kpi-val">10.3s</div>
+      <div class="kpi-lbl">Fastest Train</div>
+      <div class="kpi-sub">XGBoost</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🔬</div>
+      <div class="kpi-val">20</div>
+      <div class="kpi-lbl">Top Features</div>
+      <div class="kpi-sub">ANOVA F-score selection</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PIPELINE STEPS ═══ -->
+<section class="section pipeline-section">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2>Pipeline</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="pipeline">
+    <div class="pipe-step"><div class="pipe-num">1</div><div class="pipe-title">Load Data</div><div class="pipe-desc">851K rows, 53 columns, balanced binary labels</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-num">2</div><div class="pipe-title">Preprocess</div><div class="pipe-desc">Handle inf/NaN, remove zero-variance features</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-num">3</div><div class="pipe-title">Feature Select</div><div class="pipe-desc">Top-20 via ANOVA F-score from 52 features</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-num">4</div><div class="pipe-title">Split & Scale</div><div class="pipe-desc">80/20 stratified split, StandardScaler</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-num">5</div><div class="pipe-title">Train & Evaluate</div><div class="pipe-desc">7 algorithms, full metrics + plots</div></div>
+  </div>
+</section>
+
+<!-- ═══ METRICS TABLE ═══ -->
+<section class="section" id="metrics">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2>Algorithm Comparison</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="table-controls">
+    <input type="text" id="tableSearch" placeholder="Search model..." class="search-box" oninput="filterTable()">
+    <div class="sort-btns">
+      <button class="sort-btn active" onclick="sortTable('f1')">Sort F1</button>
+      <button class="sort-btn" onclick="sortTable('acc')">Sort Acc</button>
+      <button class="sort-btn" onclick="sortTable('auc')">Sort AUC</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="results-table" id="resultsTable">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Model</th>
+          <th>Accuracy</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1-Score</th>
+          <th>ROC-AUC</th>
+          <th>Train Time</th>
+          <th>Pred Time</th>
+          <th>Grade</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- Filled by JS -->
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ CHARTS ═══ -->
+<section class="section" id="charts">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2>Performance Charts</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="chart-tabs">
+    <button class="chart-tab active" onclick="showChart('grouped')">Grouped</button>
+    <button class="chart-tab" onclick="showChart('radar')">Radar</button>
+    <button class="chart-tab" onclick="showChart('training')">Time</button>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card full-width" id="grouped-chart">
+      <h3 class="chart-title">All Metrics — Grouped Comparison</h3>
+      <div class="chart-wrap"><canvas id="groupedChart"></canvas></div>
+    </div>
+    <div class="chart-card full-width hidden" id="radar-chart">
+      <h3 class="chart-title">Radar Chart — Multi-Metric View</h3>
+      <div class="chart-wrap" style="max-width:650px; margin:auto;"><canvas id="radarChart"></canvas></div>
+    </div>
+    <div class="chart-card full-width hidden" id="training-chart">
+      <h3 class="chart-title">Training Time per Model (seconds)</h3>
+      <div class="chart-wrap"><canvas id="trainingChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ROC CURVES ═══ -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2>ROC-AUC Scores</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="charts-grid" style="margin-bottom:1.5rem;">
+    <div class="chart-card full-width">
+      <h3 class="chart-title">ROC Curves — All Models</h3>
+      <img src="roc_curves.png" alt="ROC Curves" style="width:100%; border-radius:8px;" onerror="this.style.display='none'">
+    </div>
+  </div>
+  <div class="charts-grid two-col">
+    <div class="chart-card">
+      <h3 class="chart-title">ROC-AUC Score Comparison</h3>
+      <div class="chart-wrap"><canvas id="aucChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3 class="chart-title">F1-Score vs Accuracy Scatter</h3>
+      <div class="chart-wrap"><canvas id="scatterChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONFUSION MATRICES ═══ -->
+<section class="section" id="confusion">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2>Confusion Matrices</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="cm-grid" id="cmGrid">
+    <!-- Filled by JS -->
+  </div>
+</section>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="section" id="features">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2>Feature Importance</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="charts-grid two-col" style="margin-bottom:1.5rem;">
+    <div class="chart-card">
+      <h3 class="chart-title">Feature Importance Plot</h3>
+      <img src="feature_importance.png" alt="Feature Importance" style="width:100%; border-radius:8px;" onerror="this.style.display='none'">
+    </div>
+    <div class="chart-card">
+      <h3 class="chart-title">Correlation Heatmap</h3>
+      <img src="correlation_heatmap.png" alt="Correlation Heatmap" style="width:100%; border-radius:8px;" onerror="this.style.display='none'">
+    </div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card full-width">
+      <h3 class="chart-title">Top-20 Features by ANOVA F-Score (Interactive)</h3>
+      <div class="chart-wrap tall"><canvas id="featureChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MODEL CARDS ═══ -->
+<section class="section" id="about">
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <h2>Model Details</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="model-cards" id="modelCards">
+    <!-- Filled by JS -->
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand">🛡️ NIDS-ML</div>
+    <div class="footer-info">
+      Network Intrusion Detection System &nbsp;·&nbsp;
+      CICIDS 2017 Dataset &nbsp;·&nbsp;
+      7 ML Algorithms &nbsp;·&nbsp;
+      851,388 Samples
+    </div>
+    <div class="footer-copy">Built with Python · scikit-learn · XGBoost</div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

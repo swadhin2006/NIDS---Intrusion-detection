@@ -1,0 +1,53 @@
+{
+  "rows": 851388,
+  "features_before_selection": 52,
+  "selected_features": [
+    "Destination Port",
+    "Total Length of Fwd Packets",
+    "Fwd Packet Length Max",
+    "Bwd Packet Length Max",
+    "Bwd Packet Length Mean",
+    "Fwd IAT Total",
+    "Fwd IAT Max",
+    "Max Packet Length",
+    "Packet Length Mean",
+    "Packet Length Std",
+    "Packet Length Variance",
+    "Average Packet Size",
+    "Subflow Fwd Bytes",
+    "Init_Win_bytes_forward",
+    "Init_Win_bytes_backward"
+  ],
+  "train_rows": 681110,
+  "test_rows": 170278,
+  "class_counts": {
+    "0": 425694,
+    "1": 425694
+  },
+  "random_forest": {
+    "accuracy": 0.9988371956447691,
+    "precision": 0.9986614848125491,
+    "recall": 0.9990133781228344,
+    "f1": 0.9988374004744346,
+    "roc_auc": 0.9997787996868113,
+    "classification_report": "              precision    recall  f1-score   support\n\n      normal       1.00      1.00      1.00     85139\n      attack       1.00      1.00      1.00     85139\n\n    accuracy                           1.00    170278\n   macro avg       1.00      1.00      1.00    170278\nweighted avg       1.00      1.00      1.00    170278\n"
+  },
+  "hybrid": {
+    "accuracy": 0.9404561951632037,
+    "precision": 0.8942388561816653,
+    "recall": 0.9990721056155228,
+    "f1": 0.9437531551822655,
+    "roc_auc": 0.9993628495743863,
+    "classification_report": "              precision    recall  f1-score   support\n\n      normal       1.00      0.88      0.94     85139\n      attack       0.89      1.00      0.94     85139\n\n    accuracy                           0.94    170278\n   macro avg       0.95      0.94      0.94    170278\nweighted avg       0.95      0.94      0.94    170278\n"
+  },
+  "hybrid_confusion_matrix": [
+    [
+      75079,
+      10060
+    ],
+    [
+      79,
+      85060
+    ]
+  ]
+}

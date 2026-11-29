@@ -1,0 +1,17 @@
+{
+  "admin": {
+    "password": "admin",
+    "name": "Security Admin",
+    "role": "SOC Administrator"
+  },
+  "analyst": {
+    "password": "analyst123",
+    "name": "Swadhin (Security Analyst)",
+    "role": "Threat Analyst"
+  },
+  "user": {
+    "password": "user123",
+    "name": "Network Operator",
+    "role": "Operator"
+  }
+}
